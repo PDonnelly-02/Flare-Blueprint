@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flare — Service Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#111;display:flex;align-items:center;justify-content:center;padding:20px}
+    .w{background:#F7F5F1;font-family:'DM Sans',sans-serif;color:#0E0E0E;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;width:100%;max-width:780px;min-height:560px;box-shadow:0 24px 60px rgba(0,0,0,0.35)}
+    .hdr{background:#0E0E0E;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .hdr-logo{display:flex;align-items:center;gap:9px}
+    .hdr-wordmark{font-family:'Syne',sans-serif;font-weight:400;font-size:16px;color:#fff;letter-spacing:.01em}
+    .hdr-badge{font-family:'Syne',sans-serif;font-size:9px;font-weight:500;letter-spacing:.12em;color:#9A9590;text-transform:uppercase}
+    .persona-bar{padding:10px 18px;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E8E4DE;flex-shrink:0}
+    .p-av{width:32px;height:32px;border-radius:50%;background:#FF5000;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}
+    .p-name{font-family:'Syne',sans-serif;font-weight:600;font-size:13px;color:#0E0E0E;line-height:1.1}
+    .p-sub{font-size:11px;color:#9A9590;font-weight:300;font-style:italic;margin-top:1px}
+    .p-chip{background:#F7F5F1;border:0.5px solid #E8E4DE;border-radius:6px;padding:4px 12px;text-align:center;margin-left:auto;flex-shrink:0}
+    .p-chip-val{font-family:'Syne',sans-serif;font-weight:600;font-size:12px;color:#FF5000}
+    .p-chip-lab{font-size:9px;color:#9A9590;font-weight:300}
+    .body{display:flex;flex:1;overflow:hidden;min-height:0}
+    .sidebar{width:124px;flex-shrink:0;background:#fff;border-right:1px solid #E8E4DE;display:flex;flex-direction:column;padding:14px 0}
+    .sb-eyebrow{font-family:'Syne',sans-serif;font-size:8px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9A9590;padding:0 14px;margin-bottom:10px}
+    .sb-phases{display:flex;flex-direction:column;padding:0 14px}
+    .sb-phase{display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:7px 0}
+    .sb-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:20px}
+    .sb-dot{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #E8E4DE;display:flex;align-items:center;justify-content:center;transition:all .25s;flex-shrink:0}
+    .sb-dot svg{opacity:0;transition:opacity .18s}
+    .sb-connector{width:2px;background:#E8E4DE;flex:1;min-height:10px;transition:background .3s}
+    .sb-phase:last-child .sb-connector{display:none}
+    .sb-phase.done .sb-dot{background:#FF5000;border-color:#FF5000}
+    .sb-phase.done .sb-dot svg{opacity:1}
+    .sb-phase.done .sb-connector{background:#FF5000}
+    .sb-phase.active .sb-dot{background:#FF5000;border-color:#FF5000;box-shadow:0 0 0 3px #FFF2EC}
+    .sb-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:600;color:#9A9590;line-height:1.2;transition:color .2s}
+    .sb-sub{font-size:9px;font-weight:300;color:#9A9590;opacity:.7;line-height:1.2}
+    .sb-phase.active .sb-label{color:#FF5000}
+    .sb-phase.active .sb-sub{color:#FF5000;opacity:.8}
+    .sb-phase.done:not(.active) .sb-label{color:#0E0E0E}
+    .sb-phase.done:not(.active) .sb-sub{opacity:1}
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+    .thought-row{padding:11px 15px;display:flex;align-items:flex-start;gap:9px;background:#fff;border-bottom:1px solid #E8E4DE;flex-shrink:0}
+    .th-av{width:22px;height:22px;border-radius:50%;background:#FF5000;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:8px;color:#fff;flex-shrink:0;margin-top:1px}
+    .th-text{font-size:11.5px;font-weight:300;font-style:italic;color:#0E0E0E;line-height:1.6}
+    .th-text strong{font-weight:500;font-style:normal;color:#FF5000}
+    .lanes-wrap{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+    .lanes-wrap::-webkit-scrollbar{width:3px}
+    .lanes-wrap::-webkit-scrollbar-thumb{background:#E8E4DE;border-radius:3px}
+    .lane-section{display:flex;flex-direction:column;gap:8px}
+    .lane-buttons{display:flex;flex-wrap:wrap;gap:10px}
+    .lane-panel-inner{padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
+    .lane-panel-inner.or-inner{flex-direction:row;flex-wrap:wrap;gap:6px;background:#F6FAF0}
+    .lane-panel-inner.risk-inner{flex-direction:row;flex-wrap:wrap;gap:6px;background:#FFF2EC}
+    .l-card{background:#F7F5F1;border:1px solid #E8E4DE;border-radius:8px;padding:7px 10px;cursor:pointer;transition:border-color .15s,background .15s}
+    .l-card:hover{border-color:#FF5000;background:#FFF2EC}
+    .l-card.open{border-color:#FF5000;background:#FFF2EC}
+    .l-card-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+    .l-card-title{font-size:11.5px;font-weight:400;color:#0E0E0E;line-height:1.4}
+    .l-card-arrow{font-size:11px;color:#9A9590;flex-shrink:0;margin-top:1px;transition:transform .15s;line-height:1}
+    .l-card.open .l-card-arrow{transform:rotate(90deg);color:#FF5000}
+    .l-card-detail{font-size:11px;font-weight:300;color:#CC3D00;margin-top:5px;line-height:1.55;display:none}
+    .l-card.open .l-card-detail{display:block}
+    .or-pill{border-radius:8px;padding:6px 9px;font-size:11px;font-weight:300;line-height:1.45;flex:1;min-width:110px}
+    .or-pill.opp{background:#EAF3DE;color:#27500A;border:1px solid #C0DD97}
+    .or-pill.risk{background:#FFF2EC;color:#CC3D00;border:1px solid #F5C4B3}
+    .nav-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#fff;border-top:1px solid #E8E4DE;flex-shrink:0}
+    .n-btn{padding:5px 13px;border-radius:8px;font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .15s;border:1px solid #E8E4DE;background:#fff;color:#0E0E0E}
+    .n-btn:hover:not(:disabled){border-color:#0E0E0E}
+    .n-btn.pri{background:#FF5000;color:#fff;border-color:#FF5000}
+    .n-btn.pri:hover{background:#CC3D00;border-color:#CC3D00}
+    .n-btn:disabled{opacity:.3;cursor:default}
+    .n-pg{font-family:'Syne',sans-serif;font-size:9px;font-weight:500;color:#9A9590;letter-spacing:.06em}
+    .end-view{display:none;flex-direction:column;align-items:center;text-align:center;padding:28px 20px;gap:14px;background:#F7F5F1;flex:1;overflow-y:auto}
+    .end-icon{width:46px;height:46px;border-radius:50%;background:#FF5000;display:flex;align-items:center;justify-content:center}
+    .end-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#0E0E0E;line-height:1.2}
+    .end-sub{font-size:12px;font-weight:300;color:#9A9590;max-width:340px;line-height:1.7}
+    .end-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;width:100%;max-width:300px}
+    .end-s{background:#fff;border:0.5px solid #E8E4DE;border-radius:8px;padding:11px}
+    .end-sv{font-family:'Syne',sans-serif;font-weight:700;font-size:19px;color:#FF5000}
+    .end-sl{font-size:10px;font-weight:300;color:#9A9590;margin-top:2px}
+    .fade{animation:fi .28s ease}
+    @keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+<div class="w">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <svg width="18" height="18" viewBox="0 0 40 40" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 2L10 22H18L10 38L34 16H24L28 2H22Z" fill="#FF5000"/></svg>
+      <span class="hdr-wordmark">Flare</span>
+    </div>
+    <span class="hdr-badge">Service Blueprint</span>
+  </div>
+  <div class="persona-bar">
+    <div class="p-av">JM</div>
+    <div><div class="p-name">Jamie, 34</div><div class="p-sub">14-month sentence</div></div>
+    <div class="p-chip"><div class="p-chip-val">£1,200</div><div class="p-chip-lab">debt prevented</div></div>
+  </div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="sb-eyebrow">Timeline</div>
+      <div class="sb-phases" id="sbPhases"></div>
+    </div>
+    <div class="main" id="mainView">
+      <div class="thought-row">
+        <div class="th-av">JM</div>
+        <div class="th-text" id="thoughtText"></div>
+      </div>
+      <div class="lanes-wrap fade" id="lanesWrap"></div>
+      <div class="nav-bar">
+        <button class="n-btn" id="backBtn" onclick="nav(-1)" disabled>← Back</button>
+        <span class="n-pg" id="pgLabel">1 / 5</span>
+        <button class="n-btn pri" id="nextBtn" onclick="nav(1)">Next →</button>
+      </div>
+    </div>
+    <div class="end-view" id="endView">
+      <div class="end-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="end-title">Jamie leaves with no debt.</div>
+      <div class="end-sub">One fewer financial crisis. One genuinely better chance of not coming back. Flare turns a systemic gap into a moment of dignity.</div>
+      <div class="end-grid">
+        <div class="end-s"><div class="end-sv">£1,200</div><div class="end-sl">debt prevented</div></div>
+        <div class="end-s"><div class="end-sv">14 mo</div><div class="end-sl">sentence supported</div></div>
+        <div class="end-s"><div class="end-sv">0</div><div class="end-sl">missed bills</div></div>
+        <div class="end-s"><div class="end-sv">80k</div><div class="end-sl">people/year who need this</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="n-btn" onclick="restart()">← Restart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STYLES={
+  orange:{bg:'rgba(255,80,0,0.10)',  fg:'#CC3D00', avBg:'rgba(255,80,0,0.16)',   border:'rgba(255,80,0,0.22)',   borderOpen:'rgba(255,80,0,0.4)',  shadow:'rgba(255,80,0,0.2)'},
+  staff: {bg:'rgba(67,97,180,0.10)', fg:'#2B4FB5', avBg:'rgba(67,97,180,0.16)', border:'rgba(67,97,180,0.22)', borderOpen:'rgba(67,97,180,0.4)', shadow:'rgba(67,97,180,0.18)'},
+  system:{bg:'rgba(14,148,140,0.09)',fg:'#0A6E67', avBg:'rgba(14,148,140,0.15)',border:'rgba(14,148,140,0.22)',borderOpen:'rgba(14,148,140,0.4)',shadow:'rgba(14,148,140,0.16)'},
+  green: {bg:'rgba(60,160,40,0.09)', fg:'#2E6B10', avBg:'rgba(60,160,40,0.15)', border:'rgba(60,160,40,0.22)', borderOpen:'rgba(60,160,40,0.4)', shadow:'rgba(60,160,40,0.16)'},
+  warm:  {bg:'rgba(204,61,0,0.09)',  fg:'#8B2800', avBg:'rgba(204,61,0,0.15)',   border:'rgba(204,61,0,0.20)',  borderOpen:'rgba(204,61,0,0.4)',  shadow:'rgba(204,61,0,0.16)'}
+};
+
+const data=[
+  {label:'Day 1',sub:'Arrival',thought:'<strong>"Nobody\'s told me what happens to my bills."</strong> Jamie arrives at reception, hands over his phone, his wallet, his keys. He\'s got a direct debit going out in six days and no idea if it\'ll bounce.',lanes:[
+    {style:'orange',title:'Jamie',av:'JM',cards:[{t:'Arrives — personal details registered',d:"Jamie goes through intake. Name, address, financial details logged. It's the only window to capture everything before he's on the wing."},{t:'Hands over personal belongings',d:'Phone, wallet, keys. His connection to financial life is gone — but Flare carries that responsibility for him.'}]},
+    {style:'staff', title:'Staff', av:'S', cards:[{t:'Prison officer guides intake',d:'Officers register Jamie. Admin accuracy is critical — wrong details delay everything downstream.'},{t:'Support confirmation form on tablet',d:"A digital form creates Jamie's Flare record and triggers the process."}]},
+    {style:'system',title:'System',av:'⚡',cards:[{t:'Flare creates record — financial pause flagged',d:'System flags Jamie for pause and gathers provider data. Waits for GDPR sign-off before acting.'}]},
+    {style:'green', title:'Opportunity',av:'↑',isOr:true,orType:'opp',cards:[{t:'Early capture prevents debt compounding from day one'},{t:'Gives Jamie immediate reassurance his finances are handled'}]},
+    {style:'warm',  title:'Risk',av:'!',isOr:true,orType:'risk',cards:[{t:'Incorrect details at intake can delay the whole process'}]}
+  ]},
+  {label:'Weeks 1–2',sub:'Induction',thought:'<strong>"Someone actually sat down with me."</strong> A resettlement officer explains what Flare does. Jamie signs the consent form. For the first time since arriving, he feels like something is being handled.',lanes:[
+    {style:'orange',title:'Jamie',av:'JM',cards:[{t:'Attends induction — confirms financial details',d:'Jamie lists his phone contract, utilities, gym. The officer explains what happens to each. He understands. He signs.'},{t:'Signs GDPR consent form',d:"The legal gateway. Jamie's signature means Flare can contact providers on his behalf."}]},
+    {style:'staff', title:'Staff', av:'S', cards:[{t:'Resettlement officer runs induction session',d:"Explains the service plainly. Answers questions. Witnesses consent. This human moment is what makes it trustworthy."}]},
+    {style:'system',title:'System',av:'⚡',cards:[{t:'API sends pause requests to all providers',d:"Once GDPR approved, Flare's API contacts Jamie's phone, utilities, gym — bills paused. No debt accumulates."}]},
+    {style:'green', title:'Opportunity',av:'↑',isOr:true,orType:'opp',cards:[{t:'Debt accumulation stopped within 1–2 weeks of arrival'},{t:'Scalable — consistent process across all NIPS prisons'}]},
+    {style:'warm',  title:'Risk',av:'!',isOr:true,orType:'risk',cards:[{t:'GDPR risk if consent form not properly completed'}]}
+  ]},
+  {label:'Sentence',sub:'14 months',thought:'<strong>"I can actually focus on what I need to do in here."</strong> Months pass. Jamie attends programmes, works in the kitchen. His bills? Handled. He doesn\'t think about debt — and that matters more than it sounds.',lanes:[
+    {style:'orange',title:'Jamie',av:'JM',cards:[{t:'Serves sentence — no financial engagement needed',d:'Zero action required. The pause is maintained automatically. Jamie can focus on rehabilitation without mounting debt.'}]},
+    {style:'system',title:'System',av:'⚡',cards:[{t:'Payments remain paused — automated state',d:'No staff action needed. System holds the pause for the full sentence. Completely hands-off.'},{t:'Data held securely — GDPR compliant',d:"Jamie's financial data stored safely throughout. Full compliance."}]},
+    {style:'green', title:'Opportunity',av:'↑',isOr:true,orType:'opp',cards:[{t:'Zero burden on Jamie or staff during the sentence'},{t:'Removes anxiety that is a known driver of reoffending'}]},
+    {style:'warm',  title:'Risk',av:'!',isOr:true,orType:'risk',cards:[{t:'System errors could accidentally resume payments — monitoring essential'}]}
+  ]},
+  {label:'Release Day',sub:'Day of release',thought:'<strong>"I get to choose what comes back on."</strong> Before he walks out, a resettlement officer sits with him. They go through his finances — and Jamie decides. Phone: yes. Gym: not yet. That feels like control.',lanes:[
+    {style:'orange',title:'Jamie',av:'JM',cards:[{t:'Discharge meeting — chooses which payments resume',d:"Jamie reviews paused payments with the officer. He decides which restart. He's not handed a bill he didn't agree to."},{t:'Receives belongings and finance summary',d:"Everything handed back. Clear picture of what's active. He walks out knowing exactly where he stands."}]},
+    {style:'staff', title:'Staff', av:'S', cards:[{t:'Discharge officer returns belongings',d:'Personal items handed back. A small but significant moment of restoration.'},{t:'Resettlement officer documents payment choices',d:"Jamie's decisions recorded digitally — triggering the API resumption calls."}]},
+    {style:'system',title:'System',av:'⚡',cards:[{t:'API resumes chosen payments — providers notified',d:"Flare contacts providers Jamie chose to restart. Accurate, timely, based entirely on his decision."}]},
+    {style:'green', title:'Opportunity',av:'↑',isOr:true,orType:'opp',cards:[{t:'Jamie has real agency — he decides exactly what resumes'},{t:'Structured handover prepares him for reintegration'}]},
+    {style:'warm',  title:'Risk',av:'!',isOr:true,orType:'risk',cards:[{t:'Poor coordination between NIPS and external providers could cause confusion'}]}
+  ]},
+  {label:'1–2 Months',sub:'After release',thought:'<strong>"I walked out without a stack of debt waiting for me. That\'s not nothing. That\'s actually everything."</strong> Jamie\'s at the job centre. His bills are running normally. This is what a supported transition looks like.',lanes:[
+    {style:'orange',title:'Jamie',av:'JM',cards:[{t:'Manages resumed payments independently',d:"Jamie's financial life is back in his hands. He's not fighting a debt hole. He's starting level."},{t:'Attends job centre — re-engages with financial life',d:'Arrives as a client in control — not in crisis. That difference is everything.'}]},
+    {style:'staff', title:'Staff', av:'S', cards:[{t:'Job centre staff and financial support services',d:"External workers see the practical difference Flare makes — someone who can engage, not someone drowning."}]},
+    {style:'system',title:'System',av:'⚡',cards:[{t:'System confirms all payments active — journey complete',d:"Flare verifies everything is running. Service journey closes with a full audit trail."}]},
+    {style:'green', title:'Opportunity',av:'↑',isOr:true,orType:'opp',cards:[{t:'Reduced likelihood of reoffending — measurable recidivism impact'},{t:'Controlled, dignified financial transition back into society'}]},
+    {style:'warm',  title:'Risk',av:'!',isOr:true,orType:'risk',cards:[{t:'Ongoing support availability varies by region'}]}
+  ]}
+];
+
+let cur=0;
+
+function buildSidebar(){
+  const wrap=document.getElementById('sbPhases');
+  data.forEach((p,i)=>{
+    const ph=document.createElement('div');
+    ph.className='sb-phase'+(i===0?' active done':'');
+    ph.id='sbph'+i;
+    ph.onclick=()=>{cur=i;render()};
+    const isLast=i===data.length-1;
+    ph.innerHTML=`<div class="sb-left"><div class="sb-dot"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.2 2.2L8 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${!isLast?'<div class="sb-connector"></div>':''}</div><div class="sb-meta"><div class="sb-label">${p.label}</div><div class="sb-sub">${p.sub}</div></div>`;
+    wrap.appendChild(ph);
+  });
+}
+
+function makeBtn(l,uid){
+  const s=STYLES[l.style];
+  const btn=document.createElement('button');
+  btn.style.cssText=`display:inline-flex;align-items:center;gap:6px;padding:7px 13px 7px 8px;border-radius:10px;border:1px solid ${s.border};cursor:pointer;font-family:'Syne',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:${s.bg};color:${s.fg};transition:transform .15s ease,box-shadow .15s ease;flex-shrink:0;outline:none;`;
+  const av=document.createElement('span');
+  av.style.cssText=`width:18px;height:18px;border-radius:4px;background:${s.avBg};display:inline-flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:${s.fg};flex-shrink:0;line-height:1`;
+  av.textContent=l.av;
+  const lbl=document.createElement('span');
+  lbl.style.cssText=`color:${s.fg};line-height:1`;
+  lbl.textContent=l.title;
+  btn.appendChild(av);btn.appendChild(lbl);
+  btn.addEventListener('mouseenter',()=>{if(!btn.dataset.open){btn.style.transform='translateY(-2px)';btn.style.boxShadow=`0 5px 14px ${s.shadow}`;}});
+  btn.addEventListener('mouseleave',()=>{if(!btn.dataset.open){btn.style.transform='translateY(0)';btn.style.boxShadow='none';}});
+  btn.addEventListener('mousedown',()=>{btn.style.transform='translateY(0)';});
+  btn.addEventListener('mouseup',()=>{if(!btn.dataset.open){btn.style.transform='translateY(-2px)';}});
+  btn.onclick=()=>{
+    const panel=document.getElementById('panel-'+uid);
+    const isOpen=panel.style.display==='block';
+    if(isOpen){panel.style.display='none';delete btn.dataset.open;btn.style.transform='translateY(0)';btn.style.boxShadow='none';btn.style.border=`1px solid ${s.border}`;panel.style.border='1px solid #E8E4DE';}
+    else{panel.style.display='block';btn.dataset.open='1';btn.style.transform='translateY(-1px)';btn.style.boxShadow=`0 4px 12px ${s.shadow}`;btn.style.border=`1.5px solid ${s.borderOpen}`;panel.style.border=`1.5px solid ${s.borderOpen}`;}
+  };
+  return btn;
+}
+
+function render(){
+  const p=data[cur];
+  document.querySelectorAll('.sb-phase').forEach((el,i)=>{el.classList.toggle('active',i===cur);el.classList.toggle('done',i<=cur)});
+  document.getElementById('pgLabel').textContent=(cur+1)+' / '+data.length;
+  document.getElementById('backBtn').disabled=cur===0;
+  document.getElementById('nextBtn').textContent=cur===data.length-1?'Finish →':'Next →';
+  document.getElementById('thoughtText').innerHTML=p.thought;
+  const lw=document.getElementById('lanesWrap');
+  lw.className='lanes-wrap fade';
+  void lw.offsetWidth;
+  lw.innerHTML='';
+  const section=document.createElement('div');
+  section.className='lane-section';
+  const btnRow=document.createElement('div');
+  btnRow.className='lane-buttons';
+  p.lanes.forEach((l,li)=>{
+    const uid=`${cur}-${li}`;
+    btnRow.appendChild(makeBtn(l,uid));
+    const panel=document.createElement('div');
+    panel.id='panel-'+uid;
+    panel.style.cssText='display:none;border-radius:8px;overflow:hidden;border:1px solid #E8E4DE;transition:border-color .15s;';
+    const inner=document.createElement('div');
+    if(l.isOr){
+      inner.className=`lane-panel-inner ${l.orType==='opp'?'or-inner':'risk-inner'}`;
+      l.cards.forEach(c=>{const pill=document.createElement('div');pill.className=`or-pill ${l.orType}`;pill.textContent=c.t;inner.appendChild(pill);});
+    } else {
+      inner.className='lane-panel-inner';
+      l.cards.forEach((c,ci)=>{
+        const cid=`lc${cur}-${li}-${ci}`;
+        const card=document.createElement('div');
+        card.className='l-card';card.id=cid;
+        card.innerHTML=`<div class="l-card-row"><span class="l-card-title">${c.t}</span>${c.d?'<span class="l-card-arrow">›</span>':''}</div>${c.d?`<div class="l-card-detail">${c.d}</div>`:''}`;
+        card.onclick=()=>card.classList.toggle('open');
+        inner.appendChild(card);
+      });
+    }
+    panel.appendChild(inner);
+    section.appendChild(panel);
+  });
+  section.insertBefore(btnRow,section.firstChild);
+  lw.appendChild(section);
+}
+
+function nav(d){
+  const n=cur+d;
+  if(n<0)return;
+  if(n>=data.length){document.getElementById('mainView').style.display='none';document.getElementById('endView').style.display='flex';return;}
+  cur=n;render();
+}
+function restart(){
+  cur=0;
+  document.getElementById('endView').style.display='none';
+  document.getElementById('mainView').style.display='flex';
+  document.getElementById('mainView').style.flexDirection='column';
+  render();
+}
+buildSidebar();render();
+</script>
+</body>
+</html>
